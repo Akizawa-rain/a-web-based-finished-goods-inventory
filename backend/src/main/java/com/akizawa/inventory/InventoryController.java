@@ -248,7 +248,7 @@ public class InventoryController implements ApplicationRunner {
         var d=one("SELECT *, reversed_at>=TIMESTAMPADD(DAY,?,NOW(6)) AS recoverable FROM documents WHERE id=? FOR UPDATE",-restoreDays,id);
         if (d.get("status").equals("REVERSED")) {
             authorize(session,"approve");
-            require(Boolean.TRUE.equals(d.get("recoverable")) || Objects.equals(d.get("recoverable"),1),"Recovery period expired");
+            require(Boolean.TRUE.equals(d.get("recoverable")) || (d.get("recoverable") instanceof Number value && value.intValue()==1),"Recovery period expired");
             move(d,actor,"RESTORATION",1);
             db.update("UPDATE documents SET status='APPROVED',reversed_at=NULL WHERE id=?",id);
             audit(actor,"RESTORE_REVERSAL","document",id,"Reapplied original movement");

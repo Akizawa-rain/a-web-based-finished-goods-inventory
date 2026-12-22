@@ -134,7 +134,7 @@ createApp({
       return this.t(String(value));
     }
   },
-  mounted() { this.run(async () => { this.me=await this.api('/me'); await this.load(); }); },
+  mounted() { this.run(async () => { try { this.me=await this.api('/me'); } catch (error) { if (this.me === null) return; throw error; } await this.load(); }); },
   template: `
     <main v-if="!me" class="login">
       <h1>{{words('成品库存管理','Finished Goods Inventory')}}</h1>
